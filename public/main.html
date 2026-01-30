@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="main.css">
+    <title>Document</title>
+</head>
+<body>
+
+    <div class="box">
+        <h1>URL SHORTENER</h1>
+
+        <form id="form">
+            <div>
+                <label for="url">Enter URL </label>
+                <input for="url" name ="url" id="url" required> 
+            </div>
+            <div>
+                <label for="ShortCode">Enter ShortCode </label>
+                <input for="ShortCode" name ="ShortCode" id="ShortCode" required> 
+            </div>
+            <div class="btn">
+            <button type="submit">Short Link</button>
+            </div>
+        </form>
+
+        <h2 class="heading"> Shortened URLs</h2>
+        <ul id="urls"></ul>
+    </div>
+
+   <script>
+    const shortCode=document.getElementById("ShortCode")
+    const url=document.getElementById("url")
+    
+    
+    const fetchUrlData=async()=>{
+            const response=await fetch("/links");
+            const link=await response.json();
+            const list=document.getElementById("urls")
+            list.innerHTML="";
+           
+            for(const[code,longUrl]of Object.entries(link)){
+                const li=document.createElement("li");
+                const shorturl=url.length>=30?url.slice(0,30):url;
+                li.innerHTML=`<a href="/${code}" target="_blank">${window.location.origin}${code}</a> - <span class="long-url">${longUrl}</span> `
+                list.appendChild(li)
+            }
+        } 
+        
+        document.getElementById("form").addEventListener("submit",async(event)=>{
+        event.preventDefault();
+        const formData=new FormData(event.target)
+        const urlValue = url.value;
+        const shortCodeValue = shortCode.value;
+        // console.log(url, shortCode);
+
+                  
+                try {
+                    const response=await fetch("/Shorten",{
+                        method:"POST",
+                        headers:{"Content-Type":"application/json"},
+                        body: JSON.stringify({
+                             url: urlValue,
+                             shortCode: shortCodeValue
+                        })
+
+                    })
+                    if(response.ok){
+                        fetchUrlData();
+                        alert("Form Submitted");
+                    }else{
+                        const errorMessage=await response.text();
+                        alert(errorMessage)
+                    }
+                } catch (error) {
+                    console.log(error)
+                }
+             })
+             fetchUrlData();
+    </script>
+</body>
+ 
+</html>
